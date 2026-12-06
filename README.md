@@ -58,3 +58,24 @@ Write present-tense visual and audio prose aligned chronologically with your 2�
 4. **Define your character(s):** Age, hairstyle, clothing, distinguishing details, and emotions shown through physical cues (posture, breath, gaze, jaw tension).
 5. **Identify camera movement(s):** When the camera shifts, how it moves (*slow dolly-in*, *handheld track*, *arc right*), and **what the subject/scene looks like when the move finishes**.
 6. **Describe the audio:** Ambient bed, foley/SFX, music, and dialogue placed in `"quotation marks"` with language and accent specified (e.g., *Speaking in calm English with a soft British accent, she says, "It is finally done."*).
+
+
+---
+
+## 4. Blender 14s → LTX-2.5 `IC-LoRA-Layout-To-Render` (2 × 7s Workflow)
+
+For exact forward pedaling and continuous 14-second drone trajectories without artifacts, build the 3D blockout locally in Blender (0 Colab credits) and render it in two chained 7-second halves:
+
+1. **Generate the 14s Blender Layout locally on macOS (337 frames @ 24 fps, `960×544`):**
+   ```bash
+   /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/build_bodensee_14s.py
+   ```
+   This outputs:
+   - `blender_output/clip1_layout_7s.mp4` (frames `1..169`, `169 = 8×21 + 1`)
+   - `blender_output/clip2_layout_7s.mp4` (frames `169..337`, `169` frames with shared handoff frame `169`)
+   - `blender_output/full_layout_14s.mp4` & `blender_output/bodensee_14s_scene.blend`
+
+2. **Render & Stitch in Google Colab (`LTX_2_5_Blender_LayoutToRender_2x7s.ipynb`):**
+   - Uses `Lightricks/LTX-2.5` (distilled BF16) + `Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render`.
+   - Runs at full 16-bit BF16 on **G4 (96 GB)** / **H100 (80 GB)**, or automatically switches to **`--quantization fp8`** on cheaper **A100 (40 GB)** / **L4 (24 GB)** GPUs.
+   - Renders Clip 1 from `clip1_layout_7s.mp4` + `keyframes/frame_1_rear_chase.png`, extracts the final frame of Clip 1 to drive Clip 2 (`clip2_layout_7s.mp4`), and stitches both into `bodensee_final_14s.mp4`.

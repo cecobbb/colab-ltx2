@@ -1,0 +1,12 @@
+# macOS & Python
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Intermediate Blender artifacts (keep only clip1_layout_7s.mp4, clip2_layout_7s.mp4, style_frame_1_aligned.png)
+blender_output/frames/
+blender_output/*.blend
+blender_output/*.blend1
+blender_output/full_layout_14s.mp4
+blender_output/frame_0001_layout.png
